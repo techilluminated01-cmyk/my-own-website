@@ -1,0 +1,1487 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>XMS — Intelligent Web & AI Experiences</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Outfit:wght@600;800&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+
+  <!-- Meta for theme and colors -->
+  <meta name="theme-color" content="#06060A" />
+
+  <style>
+    /* ============================================================
+       GLOBAL VARIABLES, THEME, AND BASE LAYOUT
+       - Color scheme and core tokens
+       ============================================================ */
+    :root{
+      --bg-100: #06060A;
+      --bg-110: #0B0D12;
+      --neon-cyan: #7BE7F0;
+      --soft-purple: #9B6CFF;
+      --muted-gray: #A8B3C2;
+      --heading-white: #E6F1FF;
+      --glass: rgba(255,255,255,0.03);
+      --glass-2: rgba(255,255,255,0.02);
+      --accent-gradient: linear-gradient(135deg, rgba(123,231,240,0.12), rgba(155,108,255,0.08));
+      --glow-cyan: 0 10px 30px rgba(123,231,240,0.08), 0 2px 8px rgba(123,231,240,0.06);
+      --ease-global: cubic-bezier(.22,.9,.36,1);
+      --ui-radius: 14px;
+      --card-radius: 18px;
+      --glass-border: rgba(255,255,255,0.04);
+      --max-content-width: 1200px;
+      --section-gap: 96px;
+    }
+
+    /* Respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      :root { --ease-global: linear; }
+      .reduced-motion * { animation: none !important; transition: none !important; transform: none !important; }
+    }
+
+    /* Basic resets */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(123,231,240,0.03), transparent),
+                  radial-gradient(1000px 400px at 90% 90%, rgba(155,108,255,0.02), transparent),
+                  linear-gradient(180deg,var(--bg-100),var(--bg-110));
+      color:var(--muted-gray);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-x:hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Container */
+    .wrap{
+      width:100%;
+      max-width:var(--max-content-width);
+      margin:0 auto;
+      padding:48px 28px;
+      position:relative;
+    }
+
+    /* Custom thin neon scrollbar */
+    ::-webkit-scrollbar{ width:10px; height:10px; }
+    ::-webkit-scrollbar-track{ background: transparent; }
+    ::-webkit-scrollbar-thumb{
+      background: linear-gradient(180deg,var(--neon-cyan),var(--soft-purple));
+      border-radius:10px;
+      box-shadow: 0 0 14px rgba(123,231,240,0.08);
+      border: 2px solid rgba(6,6,10,0.6);
+    }
+
+    /* Typography */
+    h1,h2,h3{margin:0;color:var(--heading-white);line-height:1.05}
+    h1{font-family:"Poppins","Outfit"; font-size: clamp(28px,5vw,48px); letter-spacing:-0.02em;}
+    h2{font-family:"Poppins","Outfit"; font-size:20px;}
+    p{margin:0;color:var(--muted-gray)}
+    a{color:inherit;text-decoration:none}
+
+    /* Global link styling for CTA */
+    .cta{
+      display:inline-flex;
+      gap:12px;
+      align-items:center;
+      border-radius:12px;
+      padding:14px 20px;
+      font-weight:700;
+      cursor:pointer;
+      user-select:none;
+      transform: translate3d(0,0,0);
+      transition: transform .22s var(--ease-global), box-shadow .22s var(--ease-global);
+      will-change: transform;
+    }
+
+    /* ============================================================
+       LOADER (PAGE ENTRY)
+       - A circular XMS loader that fades into the hero
+       ============================================================ */
+    .page-loader{
+      position:fixed;
+      inset:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:linear-gradient(180deg, rgba(6,6,10,0.98), rgba(11,13,18,0.98));
+      z-index:9999;
+      pointer-events:none;
+    }
+    .loader-wrap{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:16px;
+    }
+    .loader-circle{
+      width:88px;
+      height:88px;
+      border-radius:999px;
+      display:grid;
+      place-items:center;
+      background: conic-gradient(from 90deg, rgba(123,231,240,0.18), rgba(155,108,255,0.12));
+      box-shadow: 0 8px 40px rgba(123,231,240,0.06), inset 0 -6px 30px rgba(16,16,24,0.5);
+      transform:scale(.9);
+      animation: loader-rotate 1.6s linear infinite;
+    }
+    .loader-letter{
+      font-family:"Poppins";
+      font-weight:800;
+      color:var(--heading-white);
+      font-size:22px;
+      letter-spacing:2px;
+      text-shadow: 0 6px 18px rgba(123,231,240,0.06);
+    }
+    @keyframes loader-rotate {
+      to { transform: rotate(360deg) scale(.94); }
+    }
+
+    /* ============================================================
+       NAVIGATION
+       ============================================================ */
+    header.site-header{
+      position:fixed;
+      left:0;right:0;top:0;
+      z-index:1200;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px 28px;
+      background: linear-gradient(180deg, rgba(6,6,10,0.25), rgba(6,6,10,0.05));
+      backdrop-filter: blur(6px) saturate(120%);
+      border-bottom:1px solid rgba(255,255,255,0.02);
+    }
+    .nav-inner{
+      width:100%;
+      max-width:var(--max-content-width);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      user-select:none;
+    }
+    .brand .logo{
+      width:44px;height:44px;border-radius:10px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, rgba(123,231,240,0.14), rgba(155,108,255,0.08));
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 20px rgba(123,231,240,0.04);
+      font-weight:800;
+      color:var(--heading-white);
+    }
+    nav.main-nav{
+      display:flex;
+      gap:18px;
+      align-items:center;
+      flex:1;
+      justify-content:center;
+    }
+    nav.main-nav a{
+      color:var(--muted-gray);
+      font-weight:600;
+      padding:8px 12px;
+      border-radius:8px;
+      transition:color .18s var(--ease-global), transform .18s var(--ease-global);
+    }
+    nav.main-nav a:hover{ color:var(--neon-cyan); transform: translateY(-2px);}
+
+    .nav-actions{ display:flex; gap:12px; align-items:center; }
+
+    /* ============================================================
+       HERO
+       - full viewport dramatic hero with animated gradient background,
+         letter-by-letter headline, floating blobs and parallax
+       ============================================================ */
+    .hero{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+      overflow:hidden;
+      padding-top:88px; /* account for fixed header */
+      isolation:isolate;
+    }
+    .hero-bg{
+      position:absolute;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+
+    /* Parallax layers */
+    .bg-layer {
+      position:absolute;
+      inset:0;
+      background: radial-gradient(800px 400px at 10% 20%, rgba(123,231,240,0.03), transparent),
+                  radial-gradient(800px 300px at 90% 80%, rgba(155,108,255,0.02), transparent);
+      transform: translate3d(0,0,0);
+      will-change: transform;
+      transition: transform 0.8s var(--ease-global);
+    }
+
+    /* Animated gradient mesh */
+    .gradient-flow{
+      position:absolute;
+      inset:-20% -40%;
+      background: linear-gradient(120deg, rgba(123,231,240,0.06), rgba(155,108,255,0.05), rgba(0,200,180,0.03));
+      filter: blur(48px) saturate(120%);
+      transform: translate3d(0,0,0);
+      animation: gradient-shift 20s linear infinite;
+      opacity:0.9;
+      mix-blend-mode: screen;
+    }
+    @keyframes gradient-shift{
+      0% { transform: rotate(0deg) translateX(-4%); }
+      50% { transform: rotate(6deg) translateX(6%); }
+      100% { transform: rotate(0deg) translateX(-4%); }
+    }
+
+    /* Floating blobs */
+    .blob{
+      position:absolute;
+      width:240px; height:240px; border-radius:50%;
+      filter: blur(24px);
+      opacity:.72;
+      mix-blend-mode: screen;
+      transform: translate3d(0,0,0);
+      will-change: transform;
+    }
+    .blob.cyan{ background: radial-gradient(circle at 30% 30%, rgba(123,231,240,0.28), rgba(123,231,240,0.06)); }
+    .blob.purple{ background: radial-gradient(circle at 40% 60%, rgba(155,108,255,0.22), rgba(155,108,255,0.04)); }
+    .blob.teal{ background: radial-gradient(circle at 60% 20%, rgba(0,200,180,0.18), rgba(0,200,180,0.03)); }
+
+    /* Blob float animations - uses CSS variables for duration and offset for variety */
+    .blob { animation: floatSlow var(--blob-duration, 8s) ease-in-out infinite; }
+    @keyframes floatSlow {
+      0% { transform: translate3d(var(--x,0px), var(--y,0px), 0) scale(1); }
+      50% { transform: translate3d(calc(var(--x,0px) + 20px), calc(var(--y,0px) - 30px), 0) scale(1.08); }
+      100% { transform: translate3d(var(--x,0px), var(--y,0px), 0) scale(1); }
+    }
+
+    /* Hero content */
+    .hero-content{
+      position:relative;
+      z-index:4;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+      align-items:flex-start;
+      max-width:980px;
+      width:100%;
+      padding:120px 22px;
+      transform: translate3d(0,0,0);
+    }
+    .kicker{
+      font-size:14px;
+      color:var(--neon-cyan);
+      font-weight:700;
+      letter-spacing:1px;
+      text-transform:uppercase;
+      background: linear-gradient(90deg, rgba(123,231,240,0.06), rgba(155,108,255,0.04));
+      padding:8px 12px;
+      border-radius:999px;
+      display:inline-block;
+      box-shadow: var(--glow-cyan);
+    }
+    .headline{
+      font-family:"Poppins","Outfit";
+      font-size: clamp(28px, 6vw, 56px);
+      line-height:1.02;
+      color:var(--heading-white);
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      overflow:visible;
+    }
+    /* Letter-by-letter reveal: letters have .char class */
+    .headline .char{
+      display:inline-block;
+      opacity:0;
+      transform: translateY(18px);
+      animation: revealUp .6s var(--delay, 0s) forwards;
+      will-change: transform, opacity;
+    }
+    @keyframes revealUp {
+      to { transform: translateY(0px); opacity:1; }
+    }
+
+    .subtext{
+      color:var(--muted-gray);
+      font-size:16px;
+      max-width:720px;
+      margin-top:6px;
+      opacity:0;
+      transform: translateY(18px);
+      animation: revealUp .8s .4s forwards;
+    }
+
+    .hero-ctas{
+      display:flex;
+      gap:16px;
+      margin-top:18px;
+      align-items:center;
+      opacity:0;
+      transform: translateY(18px);
+      animation: revealUp .8s .6s forwards;
+    }
+
+    /* Primary CTA */
+    .btn-primary{
+      background: linear-gradient(90deg, rgba(123,231,240,0.12), rgba(155,108,255,0.06));
+      border: 1px solid rgba(123,231,240,0.18);
+      color:var(--neon-cyan);
+      box-shadow: 0 6px 24px rgba(123,231,240,0.04), 0 2px 6px rgba(0,0,0,0.6);
+      position:relative;
+      overflow:visible;
+    }
+    .btn-primary .inner{
+      position:relative;
+      z-index:2;
+    }
+    .btn-primary::after{
+      content:'';
+      position:absolute;
+      inset:0;
+      border-radius:12px;
+      box-shadow: 0 0 32px rgba(123,231,240,0.18);
+      opacity:0.0;
+      transition: opacity .32s var(--ease-global), transform .32s var(--ease-global);
+      pointer-events:none;
+    }
+
+    /* Outline CTA */
+    .btn-outline{
+      border: 1px solid rgba(255,255,255,0.06);
+      color:var(--muted-gray);
+      background:transparent;
+      padding:12px 18px;
+      border-radius:12px;
+      position:relative;
+      transition: color .22s var(--ease-global), border-color .22s var(--ease-global);
+    }
+    .btn-outline:hover{ color:var(--soft-purple); border-color: rgba(155,108,255,0.24) }
+
+    /* CTA hover pulse via JS (magnetic) will increase glow */
+    .glow-pulse {
+      animation: glowPulse 3s ease-in-out infinite;
+    }
+    @keyframes glowPulse {
+      0% { box-shadow: 0 0 0px rgba(123,231,240,0.18); }
+      50% { box-shadow: 0 0 30px rgba(123,231,240,0.12); }
+      100% { box-shadow: 0 0 0px rgba(123,231,240,0.18); }
+    }
+
+    /* Cursor hint near CTA */
+    .cta-hint{
+      position:absolute;
+      left:0;top:0;
+      transform: translate3d(-50%,-50%,0);
+      pointer-events:none;
+      z-index: 30;
+    }
+
+    /* ============================================================
+       SERVICES SECTION
+       - 3 animated 3D flipping cards with tilt and neon borders
+       ============================================================ */
+    section.services{
+      padding: var(--section-gap) 0;
+      position:relative;
+      z-index:2;
+    }
+    .services-grid{
+      display:grid;
+      grid-template-columns: repeat(3,1fr);
+      gap:28px;
+      align-items:stretch;
+    }
+    .service-card{
+      perspective:1400px;
+      min-height:320px;
+      position:relative;
+    }
+    .service-card .card-inner{
+      position:relative;
+      width:100%; height:100%;
+      border-radius: var(--card-radius);
+      transform-style: preserve-3d;
+      transition: transform .6s var(--ease-global), box-shadow .36s var(--ease-global);
+      transform-origin:center;
+      will-change: transform;
+      overflow:hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+      border: 1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+    }
+    .service-card .face{
+      position:absolute; inset:0;
+      backface-visibility:hidden;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      padding:24px;
+      justify-content:center;
+      align-items:flex-start;
+    }
+    .service-card .front{
+      z-index:2;
+    }
+    .service-card .back{
+      transform: rotateY(180deg);
+      z-index:1;
+      background: linear-gradient(180deg, rgba(123,231,240,0.02), rgba(155,108,255,0.018));
+      border-left: 1px solid rgba(123,231,240,0.04);
+    }
+    .service-title{
+      font-family:"Outfit","Poppins";
+      font-weight:800;
+      color:var(--heading-white);
+      font-size:20px;
+    }
+    .service-desc{ color:var(--muted-gray); font-size:14px; max-width:320px; }
+
+    /* Neon animated border outline */
+    .service-card::before{
+      content:'';
+      position:absolute;
+      inset:2px;
+      border-radius: calc(var(--card-radius) - 2px);
+      pointer-events:none;
+      background: linear-gradient(90deg,var(--neon-cyan),var(--soft-purple));
+      opacity:0.06;
+      filter: blur(18px);
+      transition: opacity .22s var(--ease-global), transform .33s var(--ease-global);
+      z-index:0;
+    }
+    .service-card:hover::before{ opacity:0.18; filter: blur(28px); transform: scale(1.02); }
+
+    /* Flip state (applied via hover) */
+    .service-card.is-flipped .card-inner{
+      transform: rotateY(180deg) translateZ(0);
+    }
+
+    /* Inner gradient movement */
+    .service-inner-bg{
+      position:absolute; inset:0; z-index:0; pointer-events:none;
+      background: linear-gradient(120deg, rgba(123,231,240,0.03), rgba(155,108,255,0.03));
+      transform: translate3d(0,0,0);
+      transition: transform 3s var(--ease-global);
+    }
+
+    /* ============================================================
+       PROJECT SAMPLES
+       - Two large panels with hover overlays and parallax
+       ============================================================ */
+    section.samples{ padding: var(--section-gap) 0; position:relative; }
+    .samples-grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:24px;
+      align-items:stretch;
+    }
+    .sample-card{
+      position:relative;
+      border-radius:20px;
+      overflow:hidden;
+      min-height:320px;
+      background-color:#0b0d12;
+      transform: translate3d(0,0,0);
+      transition: transform .45s var(--ease-global);
+      will-change: transform;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .sample-media{
+      position:absolute; inset:0;
+      background-size:cover;
+      background-position:center;
+      transform:scale(1);
+      transition: transform .9s var(--ease-global), filter .6s var(--ease-global);
+      will-change: transform, filter;
+      filter: blur(6px) grayscale(.06) contrast(.98);
+    }
+    .sample-overlay{
+      position:absolute; left:0;right:0; bottom:0;
+      padding:28px;
+      transform: translateY(100%);
+      transition: transform .5s var(--ease-global);
+      background: linear-gradient(180deg, rgba(6,6,10,0.0), rgba(6,6,10,0.6));
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .sample-card:hover .sample-overlay{ transform: translateY(0%); }
+    .sample-card:hover .sample-media{ transform: scale(1.08); filter: blur(0px) grayscale(0) contrast(1.02); }
+
+    .sample-title{ color:var(--heading-white); font-weight:800; font-size:18px; }
+    .sample-cta{ color:var(--neon-cyan); font-weight:700; display:flex; gap:8px; align-items:center; }
+
+    /* ============================================================
+       STATS (OUR IMPACT)
+       - Glowing stat cards with counters
+       ============================================================ */
+    section.stats{ padding: var(--section-gap) 0; position:relative; }
+    .stats-grid{
+      display:grid;
+      grid-template-columns: repeat(4,1fr);
+      gap:18px;
+      align-items:stretch;
+    }
+    .stat-card{
+      border-radius:16px;
+      padding:22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+      border:1px solid rgba(255,255,255,0.02);
+      position:relative;
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      min-height:120px;
+    }
+    .stat-value{ font-family:"Outfit"; font-weight:900; font-size:28px; color:var(--heading-white); }
+    .stat-label{ color:var(--muted-gray); font-size:13px; }
+
+    /* Inner neon border */
+    .stat-card::after{
+      content:'';
+      position:absolute;
+      inset:6px;
+      border-radius:12px;
+      pointer-events:none;
+      background: linear-gradient(90deg,var(--neon-cyan),var(--soft-purple));
+      opacity:0.06;
+      filter: blur(12px);
+      animation: statPulse 4s ease-in-out infinite;
+    }
+    @keyframes statPulse {
+      0% { opacity:0.06; transform: scale(1); }
+      50% { opacity:0.14; transform: scale(1.02); }
+      100% { opacity:0.06; transform: scale(1); }
+    }
+
+    /* ============================================================
+       TESTIMONIALS
+       - Horizontal scroll carousel, drag or arrows, auto-scroll
+       ============================================================ */
+    section.testimonials{ padding: var(--section-gap) 0; }
+    .testi-wrap{ position:relative; overflow:hidden; }
+    .testi-track{
+      display:flex;
+      gap:18px;
+      padding:18px 6px;
+      overflow-x:auto;
+      scroll-behavior:smooth;
+      -webkit-overflow-scrolling:touch;
+    }
+    .testi-track::-webkit-scrollbar{ height:8px; }
+    .testi-card{
+      min-width:320px;
+      max-width:360px;
+      border-radius:14px;
+      padding:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.02);
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      transform: translate3d(0,0,0);
+      transition: transform .28s var(--ease-global);
+    }
+    .testi-card:hover{ transform: translateY(-8px); box-shadow: 0 14px 50px rgba(0,0,0,0.6); }
+    .testi-photo{
+      width:56px;height:56px;border-radius:50%;
+      flex:0 0 56px;
+      background: linear-gradient(90deg,var(--neon-cyan),var(--soft-purple));
+      display:grid;place-items:center; color:#031016; font-weight:800;
+      transition: transform .6s var(--ease-global);
+    }
+
+    /* ============================================================
+       CONTACT
+       - Centered neon contact card with form
+       ============================================================ */
+    section.contact{ padding: var(--section-gap) 0; display:flex; justify-content:center; align-items:center; }
+    .contact-card{
+      width:100%;
+      max-width:720px;
+      border-radius:18px;
+      padding:28px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.02);
+      position:relative;
+      box-shadow: 0 8px 50px rgba(0,0,0,0.6);
+    }
+    .form-row{ display:flex; gap:12px; margin-bottom:12px; }
+    .form-row .field{ flex:1; display:flex; flex-direction:column; gap:6px; }
+    label{ font-size:12px; color:var(--muted-gray); font-weight:700; }
+    input[type="text"], input[type="email"], textarea{
+      background: rgba(255,255,255,0.012);
+      border:1px solid rgba(255,255,255,0.03);
+      border-radius:10px;
+      padding:12px 14px;
+      color:var(--heading-white);
+      outline:none;
+      transition: box-shadow .18s var(--ease-global), border-color .18s var(--ease-global);
+      resize:vertical;
+      min-height:42px;
+    }
+    input:focus, textarea:focus{
+      box-shadow: 0 8px 30px rgba(123,231,240,0.06);
+      border-color: rgba(123,231,240,0.18);
+    }
+    .submit-btn{
+      background: linear-gradient(90deg,var(--neon-cyan),var(--soft-purple));
+      color: #031016;
+      font-weight:800;
+      padding:12px 18px;
+      border-radius:12px;
+      border:none;
+      cursor:pointer;
+      display:inline-flex;
+      gap:10px;
+      box-shadow: 0 10px 40px rgba(123,231,240,0.06);
+      transition: transform .18s var(--ease-global), box-shadow .18s var(--ease-global);
+    }
+
+    /* Success toast */
+    .toast{
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      background: linear-gradient(90deg, rgba(123,231,240,0.06), rgba(155,108,255,0.06));
+      color:var(--heading-white);
+      padding:12px 16px;
+      border-radius:12px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+      opacity:0;
+      transform: translateY(8px);
+      transition: opacity .34s var(--ease-global), transform .34s var(--ease-global);
+      z-index:1600;
+    }
+    .toast.show{ opacity:1; transform: translateY(0); }
+
+    /* ============================================================
+       Small screens responsive adjustments
+       ============================================================ */
+    @media (max-width: 980px){
+      .services-grid{ grid-template-columns: repeat(2,1fr); }
+      .samples-grid{ grid-template-columns: 1fr; }
+      .stats-grid{ grid-template-columns: repeat(2,1fr); }
+      .testi-track{ padding-left:12px; }
+    }
+    @media (max-width: 640px){
+      header.site-header{ padding:12px 14px; }
+      .wrap{ padding:18px; }
+      .services-grid{ grid-template-columns: 1fr; }
+      .stats-grid{ grid-template-columns: 1fr; }
+      .hero-content{ padding:80px 12px; }
+      .headline{ font-size: clamp(20px, 8vw, 36px); }
+      .brand .logo{ width:40px;height:40px }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       PAGE LOADER
+       - Animated XMS loader that reveals page
+       - JS will remove it after entry animation
+       ============================================================ -->
+  <div class="page-loader" id="page-loader" aria-hidden="true">
+    <div class="loader-wrap" role="status" aria-live="polite">
+      <div class="loader-circle" aria-hidden="true">
+        <div class="loader-letter">XMS</div>
+      </div>
+      <div style="color:var(--muted-gray); font-size:13px;">Loading Intelligent Web & AI Experiences...</div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       CUSTOM CURSOR TRAIL
+       - A smooth glowing circle that follows pointer
+       - JS drives this with requestAnimationFrame for fluid motion
+       ============================================================ -->
+  <div id="cursor-trail" style="position:fixed;left:0;top:0;width:36px;height:36px;border-radius:50%;pointer-events:none;z-index:9998;mix-blend-mode:screen;transform:translate3d(-50%,-50%,0);box-shadow:0 0 40px rgba(123,231,240,0.12);"></div>
+
+  <!-- ============================================================
+       SITE HEADER / NAV
+       ============================================================ -->
+  <header class="site-header" role="banner">
+    <div class="nav-inner">
+      <div class="brand" aria-label="XMS brand">
+        <div class="logo" aria-hidden="true">X</div>
+        <div style="display:flex;flex-direction:column;line-height:1;">
+          <div style="font-weight:800;color:var(--heading-white)">XMS</div>
+          <div style="font-size:11px;color:var(--muted-gray);margin-top:2px">Web & AI Services</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" role="navigation" aria-label="Main navigation">
+        <a href="#hero">Home</a>
+        <a href="#services">Services</a>
+        <a href="#samples">Work</a>
+        <a href="#stats">Impact</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="cta btn-outline" id="nav-cta" data-target="#contact">Get Started</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       HERO SECTION
+       - Letter-by-letter headline, floating blobs, parallax, CTAs
+       - Buttons have magnetic hover and glow bursts on hover
+       ============================================================ -->
+  <main>
+    <section id="hero" class="hero" data-section="hero" aria-label="Hero">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="bg-layer"></div>
+        <div class="gradient-flow" aria-hidden="true"></div>
+
+        <!-- Floating blobs with different positions and durations -->
+        <div class="blob cyan" style="--blob-duration:9s; left:6%; top:12%; --x:0px; --y:0px;"></div>
+        <div class="blob purple" style="--blob-duration:11s; right:8%; top:20%; --x:0px; --y:0px;"></div>
+        <div class="blob teal" style="--blob-duration:7s; left:50%; bottom:8%; --x:0px; --y:0px;"></div>
+      </div>
+
+      <div class="hero-content wrap" role="region" aria-labelledby="hero-heading">
+        <div class="kicker" aria-hidden="true">Intelligent Experiences</div>
+
+        <!-- Headline assembled letter-by-letter by JS for staggered reveal -->
+        <h1 id="hero-heading" class="headline" aria-level="1" aria-label="We Build Intelligent Web & AI Experiences">
+          <!-- letters inserted by JS -->
+        </h1>
+
+        <p class="subtext">Futuristic websites. AI integration. Limitless creativity.</p>
+
+        <div class="hero-ctas" role="group" aria-label="Hero Calls to Action">
+          <button class="cta btn-primary glow-pulse" id="get-started" data-target="#contact" aria-label="Get Started">
+            <span class="inner">Get Started</span>
+          </button>
+
+          <a class="cta btn-outline" id="view-work" href="#samples" aria-label="View Work">View Work</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SERVICES
+         - 3 flipping cards with tilt, neon borders, and interactive hover
+         ============================================================ -->
+    <section id="services" class="services wrap" aria-label="Our Services">
+      <h2 style="margin-bottom:18px;color:var(--heading-white);font-size:20px;font-weight:800">Our Services</h2>
+
+      <div class="services-grid" role="list">
+        <!-- Card 1 -->
+        <div class="service-card" role="listitem">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="service-title">Website Development</div>
+              <div class="service-desc">Interactive, lightning-fast websites with custom animations and accessibility-first architecture.</div>
+            </div>
+
+            <div class="face back">
+              <div class="service-title">Website Development — More</div>
+              <div class="service-desc">Progressive Web Apps, performance optimization, and full-stack integrations for modern businesses.</div>
+            </div>
+
+            <div class="service-inner-bg"></div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="service-card" role="listitem">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="service-title">Artificial Intelligence</div>
+              <div class="service-desc">Custom chatbots, smart automation, and AI-driven personalization to scale digital experiences.</div>
+            </div>
+
+            <div class="face back">
+              <div class="service-title">Artificial Intelligence — More</div>
+              <div class="service-desc">Data pipelines, fine-tuned models, prompt design, and secure deployment for production-grade AI.</div>
+            </div>
+
+            <div class="service-inner-bg"></div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="service-card" role="listitem">
+          <div class="card-inner">
+            <div class="face front">
+              <div class="service-title">Content Creation</div>
+              <div class="service-desc">Logos, motion videos, brand systems, and social visuals crafted for attention and conversion.</div>
+            </div>
+
+            <div class="face back">
+              <div class="service-title">Content Creation — More</div>
+              <div class="service-desc">End-to-end creative direction, motion design, and content operations for consistent output.</div>
+            </div>
+
+            <div class="service-inner-bg"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PROJECT SAMPLES
+         - Two large clickable project panels with hover overlay + parallax
+         ============================================================ -->
+    <section id="samples" class="samples wrap" aria-label="Project Samples">
+      <h2 style="margin-bottom:18px;color:var(--heading-white);font-size:20px;font-weight:800">Project Samples</h2>
+
+      <div class="samples-grid">
+        <a href="#" class="sample-card" aria-label="XLS Web Dev Services">
+          <div class="sample-media" style="background-image: url('https://images.unsplash.com/photo-1532619675605-49d1d5480ef9?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=5bf2d0d9df9c2123a8858b4d831c1a1a');"></div>
+          <div class="sample-overlay">
+            <div>
+              <div class="sample-title">XLS Web Dev Services</div>
+              <div style="color:var(--muted-gray);font-size:13px;margin-top:6px">Complex platform with performance-first architecture.</div>
+            </div>
+            <div class="sample-cta">View →</div>
+          </div>
+        </a>
+
+        <a href="#" class="sample-card" aria-label="Ryan Fitness">
+          <div class="sample-media" style="background-image: url('https://images.unsplash.com/photo-1526403224745-0f997d11f52d?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.0.3&s=1bce3a0a4f5bb1a7f3b1b5e2d1f2b0ff');"></div>
+          <div class="sample-overlay">
+            <div>
+              <div class="sample-title">Ryan Fitness</div>
+              <div style="color:var(--muted-gray);font-size:13px;margin-top:6px">High-converting site + booking flow with delightful micro-interactions.</div>
+            </div>
+            <div class="sample-cta">View →</div>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         STATS / IMPACT
+         - Animated counters that count up when visible
+         ============================================================ -->
+    <section id="stats" class="stats wrap" aria-label="Our Impact">
+      <h2 style="margin-bottom:18px;color:var(--heading-white);font-size:20px;font-weight:800">Our Impact</h2>
+
+      <div class="stats-grid">
+        <div class="stat-card" data-target="projects" aria-hidden="false">
+          <div class="stat-value" data-count-to="120">0</div>
+          <div class="stat-label">Projects Delivered</div>
+        </div>
+
+        <div class="stat-card" data-target="clients">
+          <div class="stat-value" data-count-to="90">0</div>
+          <div class="stat-label">Happy Clients</div>
+        </div>
+
+        <div class="stat-card" data-target="rating">
+          <div class="stat-value" data-count-to="4.9">0</div>
+          <div class="stat-label">Avg Rating</div>
+        </div>
+
+        <div class="stat-card" data-target="years">
+          <div class="stat-value" data-count-to="2">0</div>
+          <div class="stat-label">Years Experience</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TESTIMONIALS
+         - Horizontal scrollable carousel with drag and arrows
+         ============================================================ -->
+    <section id="testimonials" class="testimonials wrap" aria-label="Client Testimonials">
+      <h2 style="margin-bottom:18px;color:var(--heading-white);font-size:20px;font-weight:800">Client Testimonials</h2>
+
+      <div class="testi-wrap">
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:10px;">
+          <div style="color:var(--muted-gray);font-weight:700">What clients say</div>
+          <div style="flex:1"></div>
+          <div style="display:flex;gap:8px;">
+            <button id="testi-left" class="cta btn-outline" aria-label="Scroll left">‹</button>
+            <button id="testi-right" class="cta btn-outline" aria-label="Scroll right">›</button>
+          </div>
+        </div>
+
+        <div class="testi-track" id="testi-track" role="list" aria-label="Testimonials">
+          <div class="testi-card" role="listitem">
+            <div class="testi-photo">AM</div>
+            <div>
+              <div style="font-weight:700;color:var(--heading-white)">Aditi M.</div>
+              <div style="color:var(--muted-gray);font-size:14px;margin-top:6px">
+                "XMS transformed our product. The AI integration saved our team countless hours and the UI is stunning."
+              </div>
+            </div>
+          </div>
+
+          <div class="testi-card" role="listitem">
+            <div class="testi-photo">RK</div>
+            <div>
+              <div style="font-weight:700;color:var(--heading-white)">Ravi K.</div>
+              <div style="color:var(--muted-gray);font-size:14px;margin-top:6px">
+                "Fast, reliable, and exceptionally polished. Highly recommend for enterprise-grade projects."
+              </div>
+            </div>
+          </div>
+
+          <div class="testi-card" role="listitem">
+            <div class="testi-photo">LN</div>
+            <div>
+              <div style="font-weight:700;color:var(--heading-white)">Lina N.</div>
+              <div style="color:var(--muted-gray);font-size:14px;margin-top:6px">
+                "Beautiful design language and thoughtful animations — users loved the new site."
+              </div>
+            </div>
+          </div>
+
+          <div class="testi-card" role="listitem">
+            <div class="testi-photo">JP</div>
+            <div>
+              <div style="font-weight:700;color:var(--heading-white)">Jon P.</div>
+              <div style="color:var(--muted-gray);font-size:14px;margin-top:6px">
+                "The team shipped quickly and communicated at every step. Tremendous craftsmanship."
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CONTACT FORM
+         - Neon bordered form with focus and microinteractions
+         ============================================================ -->
+    <section id="contact" class="contact" aria-label="Contact">
+      <div class="contact-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div>
+            <div style="font-weight:800;color:var(--heading-white);font-size:18px">Let's build something intelligent</div>
+            <div style="color:var(--muted-gray);font-size:13px;margin-top:6px">Send us a message and we'll get back within 48 hours.</div>
+          </div>
+        </div>
+
+        <form id="contact-form" action="https://formspree.io/f/xkgprdpn" method="POST" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" placeholder="Your full name" required />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" placeholder="you@company.com" required />
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" placeholder="Tell us about your project..." rows="6" required></textarea>
+          </div>
+
+          <div style="display:flex;gap:12px;align-items:center;">
+            <button type="submit" class="submit-btn">Send Message</button>
+            <div style="color:var(--muted-gray);font-size:13px">Or email: <span style="color:var(--neon-cyan);font-weight:800">hello@xms.ai</span></div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast for submit success -->
+  <div id="toast" class="toast" role="status" aria-live="polite">Message Sent ✅ — We'll respond shortly.</div>
+
+  <!-- ============================================================
+       EXPORTED JS
+       - All interactive behaviors:
+         * Page loader reveal
+         * Letter-by-letter hero headline
+         * Cursor trail
+         * Parallax and blob movement on mouse
+         * Magnetic hover interactions
+         * Reveal-on-scroll (IntersectionObserver)
+         * Service card tilt and flip
+         * Samples parallax & hover
+         * Counters that start when visible
+         * Testimonials carousel (drag + arrow + auto-scroll)
+         * Contact form submit handling (Formspree) with toast
+       ============================================================ -->
+  <script>
+    /* ======================
+       Utilities & Global
+       ====================== */
+    const $ = (s, ctx=document) => ctx.querySelector(s);
+    const $$ = (s, ctx=document) => Array.from(ctx.querySelectorAll(s));
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) document.documentElement.classList.add('reduced-motion');
+
+    /* ======================
+       Page loader
+       - Fades out and removes loader after initial animations
+       - Keep simple and performant using CSS opacity + setTimeout
+       ====================== */
+    window.addEventListener('load', () => {
+      const loader = $('#page-loader');
+      if (!loader) return;
+      // allow a small moment for hero letter animation setup
+      setTimeout(() => {
+        loader.style.transition = 'opacity .6s ease, transform .6s ease';
+        loader.style.opacity = '0';
+        loader.style.transform = 'scale(0.99)';
+        setTimeout(() => loader.remove(), 700);
+      }, 600);
+    });
+
+    /* ======================
+       HERO: Letter-by-letter headline reveal
+       - Splits heading into characters, assigns staggered delay
+       - CSS animation 'revealUp' is used per char
+       ====================== */
+    (function setupHeadline(){
+      const heading = $('#hero-heading');
+      const text = 'We Build Intelligent Web & AI Experiences.';
+      heading.innerHTML = ''; // clear
+      // create spans for each char to animate with slight stagger
+      let delay = 0;
+      for (const ch of text){
+        const span = document.createElement('span');
+        span.className = 'char';
+        // slight additional delay for spaces
+        span.style.setProperty('--delay', `${(delay * 0.04).toFixed(3)}s`);
+        span.textContent = ch;
+        heading.appendChild(span);
+        delay++;
+      }
+    })();
+
+    /* ======================
+       Cursor Trail
+       - Smoothly follows pointer with eased motion
+       - Color shifts between cyan and purple for glow
+       ====================== */
+    (function cursorTrail(){
+      const trail = $('#cursor-trail');
+      if (!trail) return;
+      let mouse = {x: window.innerWidth/2, y: window.innerHeight/2};
+      let pos = {x: mouse.x, y: mouse.y};
+      let hue = 0;
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX; mouse.y = e.clientY;
+      }, {passive:true});
+
+      // Intensify near CTAs: add event listeners to CTA elements
+      const ctas = $$('.cta');
+      ctas.forEach(el=>{
+        el.addEventListener('mouseenter', ()=> {
+          trail.style.width = '62px';
+          trail.style.height = '62px';
+          trail.style.boxShadow = '0 0 60px rgba(123,231,240,0.22)';
+        });
+        el.addEventListener('mouseleave', ()=> {
+          trail.style.width = '36px';
+          trail.style.height = '36px';
+          trail.style.boxShadow = '0 0 40px rgba(123,231,240,0.12)';
+        });
+      });
+
+      function raf(){
+        pos.x += (mouse.x - pos.x) * 0.18;
+        pos.y += (mouse.y - pos.y) * 0.18;
+        hue = (hue + 0.6) % 360;
+        // gradient hue shift between cyan and purple
+        if (!prefersReducedMotion) {
+          trail.style.left = pos.x + 'px';
+          trail.style.top = pos.y + 'px';
+        }
+        // dynamic background gradient
+        trail.style.background = `radial-gradient(circle at 30% 30%, rgba(123,231,240,0.95), rgba(155,108,255,0.7))`;
+        requestAnimationFrame(raf);
+      }
+      raf();
+    })();
+
+    /* ======================
+       Parallax & Blob Interaction
+       - Moves background layers slightly on mouse move and scroll
+       - Blobs respond to mouse with small translation (max 10px)
+       ====================== */
+    (function parallaxBlobs(){
+      const hero = $('#hero');
+      const bgLayer = $('.bg-layer');
+      const blobs = $$('.blob');
+      if(!hero) return;
+      let bounds = hero.getBoundingClientRect();
+
+      function onMove(e){
+        const cx = bounds.left + bounds.width/2;
+        const cy = bounds.top + bounds.height/2;
+        const dx = (e.clientX - cx) / bounds.width;
+        const dy = (e.clientY - cy) / bounds.height;
+        // background layer subtle tilt
+        bgLayer.style.transform = `translate3d(${dx * 8}px, ${dy * 8}px, 0)`;
+        // blobs move but limited
+        blobs.forEach((b,i)=>{
+          const rx = dx * (8 + i*2);
+          const ry = dy * (8 + i*2);
+          b.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+        });
+      }
+
+      function onResize(){ bounds = hero.getBoundingClientRect(); }
+      window.addEventListener('mousemove', onMove, {passive:true});
+      window.addEventListener('resize', onResize, {passive:true});
+      // subtle parallax on scroll - move background slightly
+      window.addEventListener('scroll', () => {
+        const sc = window.scrollY;
+        bgLayer.style.transform = `translate3d(0, ${sc * 0.03}px, 0)`;
+      }, {passive:true});
+    })();
+
+    /* ======================
+       Magnetic Hover (buttons & cards)
+       - Elements slightly follow pointer within their bounds
+       - Implemented for CTA buttons and service cards
+       ====================== */
+    (function magnetic(){
+      function attachMagnetic(el, strength = 0.18, max = 14){
+        el.addEventListener('mousemove', (ev)=>{
+          const rect = el.getBoundingClientRect();
+          const x = ev.clientX - rect.left - rect.width/2;
+          const y = ev.clientY - rect.top - rect.height/2;
+          const tx = Math.max(-max, Math.min(max, x * strength));
+          const ty = Math.max(-max, Math.min(max, y * strength));
+          el.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(1.02)`;
+        });
+        el.addEventListener('mouseleave', ()=> {
+          el.style.transform = '';
+        });
+      }
+
+      // Apply to CTAs
+      $$('.cta').forEach(el => attachMagnetic(el, 0.12, 10));
+
+      // Slight magnetic movement for service cards (tilt effect)
+      $$('.service-card').forEach(card=>{
+        const inner = card.querySelector('.card-inner');
+        card.addEventListener('mousemove', (ev) => {
+          const rect = card.getBoundingClientRect();
+          const px = (ev.clientX - rect.left) / rect.width;
+          const py = (ev.clientY - rect.top) / rect.height;
+          const rotY = (px - 0.5) * 16; // max 8deg either side
+          const rotX = -(py - 0.5) * 12;
+          inner.style.transform = `rotateY(${rotY}deg) rotateX(${rotX}deg)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          inner.style.transform = `rotateY(0deg) rotateX(0deg)`;
+        });
+      });
+
+    })();
+
+    /* ======================
+       Reveal-on-scroll system
+       - Uses IntersectionObserver to reveal child elements with upward fade
+       - Sections and nested elements get a staggered reveal
+       ====================== */
+    (function revealOnScroll(){
+      const options = { root: null, rootMargin: '0px', threshold: 0.12 };
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting){
+            const el = entry.target;
+            // stagger children
+            const children = Array.from(el.querySelectorAll(':scope > *'));
+            children.forEach((child, i) => {
+              child.style.transition = `opacity .6s ${0.12*i}s ${getComputedStyle(document.documentElement).getPropertyValue('--ease-global')}, transform .6s ${0.12*i}s ${getComputedStyle(document.documentElement).getPropertyValue('--ease-global')}`;
+              child.style.opacity = '1';
+              child.style.transform = 'translateY(0)';
+            });
+            observer.unobserve(el);
+          }
+        });
+      }, options);
+
+      // initialize sections to hidden
+      const sections = document.querySelectorAll('main > section, main > section *');
+      // We'll observe top-level sections only
+      $$('main > section').forEach(sec=>{
+        // set up initial state for direct children so they animate upward
+        const children = Array.from(sec.children);
+        children.forEach(child => {
+          child.style.opacity = child.style.opacity || '0';
+          child.style.transform = child.style.transform || 'translateY(18px)';
+        });
+        observer.observe(sec);
+      });
+    })();
+
+    /* ======================
+       Service Card Flip on hover
+       - Flip to back face when hovered; also support click toggle for touch
+       ====================== */
+    (function serviceFlip(){
+      $$('.service-card').forEach(card=>{
+        // on hover for non-touch
+        card.addEventListener('mouseenter', () => {
+          card.classList.add('is-flipped');
+        });
+        card.addEventListener('mouseleave', () => {
+          card.classList.remove('is-flipped');
+        });
+
+        // touch/click toggles
+        card.addEventListener('click', (e) => {
+          // only toggle when clicking center area (prevent accidental)
+          if (card.classList.contains('is-flipped')) card.classList.remove('is-flipped');
+          else card.classList.add('is-flipped');
+        });
+      });
+    })();
+
+    /* ======================
+       Samples card parallax on scroll
+       - Moves panels slightly with scroll for depth
+       ====================== */
+    (function samplesParallax(){
+      const sampleCards = $$('.sample-card');
+      if (!sampleCards.length) return;
+      window.addEventListener('scroll', () => {
+        const sc = window.scrollY;
+        sampleCards.forEach((card, i) => {
+          const rect = card.getBoundingClientRect();
+          const vis = Math.max(0, Math.min(1, 1 - (rect.top / (window.innerHeight + rect.height))));
+          const translate = (vis * 20) * (i % 2 === 0 ? 1 : -1);
+          card.style.transform = `translate3d(0, ${translate}px, 0)`;
+        });
+      }, {passive:true});
+    })();
+
+    /* ======================
+       Counters in STATS
+       - Count up from 0 to target when visible
+       - Numbers can be integers or decimals (like 4.9)
+       ====================== */
+    (function statsCounters(){
+      const statEls = $$('.stat-card');
+      const options = {threshold: 0.4};
+      const obs = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting){
+            const valueEl = entry.target.querySelector('.stat-value');
+            const to = parseFloat(valueEl.dataset.countTo || '0');
+            // animate only if still zero or less than target
+            animateCount(valueEl, to, 2400);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, options);
+
+      statEls.forEach(el => obs.observe(el));
+
+      function animateCount(el, to, duration){
+        const start = performance.now();
+        const from = 0;
+        const isFloat = String(to).includes('.');
+        function tick(now){
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3); // easeOutCubic
+          const current = from + (to - from) * eased;
+          el.textContent = isFloat ? current.toFixed(1) : Math.round(current).toString();
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    })();
+
+    /* ======================
+       Testimonials Carousel
+       - Drag to scroll, arrow buttons scroll by card width
+       - Auto scroll slowly; pauses on hover
+       ====================== */
+    (function testimonialsCarousel(){
+      const track = $('#testi-track');
+      const leftBtn = $('#testi-left');
+      const rightBtn = $('#testi-right');
+      if (!track) return;
+
+      // Drag to scroll
+      let isDown = false, startX, scrollLeft;
+      track.addEventListener('mousedown', (e) => {
+        isDown = true;
+        track.classList.add('active');
+        startX = e.pageX - track.offsetLeft;
+        scrollLeft = track.scrollLeft;
+      });
+      track.addEventListener('mouseleave', () => { isDown = false; track.classList.remove('active'); });
+      track.addEventListener('mouseup', () => { isDown = false; track.classList.remove('active'); });
+      track.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - track.offsetLeft;
+        const walk = (x - startX) * 1.8;
+        track.scrollLeft = scrollLeft - walk;
+      });
+
+      // Touch support
+      track.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].pageX - track.offsetLeft;
+        scrollLeft = track.scrollLeft;
+      }, {passive:true});
+      track.addEventListener('touchmove', (e) => {
+        const x = e.touches[0].pageX - track.offsetLeft;
+        const walk = (x - startX) * 1.8;
+        track.scrollLeft = scrollLeft - walk;
+      }, {passive:true});
+
+      // Buttons scroll
+      function scrollByCard(direction=1){
+        const card = track.querySelector('.testi-card');
+        if (!card) return;
+        const width = card.getBoundingClientRect().width + 18;
+        track.scrollBy({left: width * direction, behavior:'smooth'});
+      }
+      leftBtn.addEventListener('click',() => scrollByCard(-1));
+      rightBtn.addEventListener('click',() => scrollByCard(1));
+
+      // Auto scroll
+      let autoScroll = true;
+      let autoId;
+      function startAuto(){
+        if (!autoScroll) return;
+        autoId = setInterval(()=> {
+          const max = track.scrollWidth - track.clientWidth;
+          if (Math.abs(track.scrollLeft - max) < 10){
+            // if at end scroll to start
+            track.scrollTo({left:0, behavior:'smooth'});
+          } else {
+            track.scrollBy({left: 320, behavior:'smooth'});
+          }
+        }, 3600);
+      }
+      function stopAuto(){
+        clearInterval(autoId);
+      }
+      track.addEventListener('mouseenter', () => { autoScroll = false; stopAuto(); });
+      track.addEventListener('mouseleave', () => { autoScroll = true; startAuto(); });
+      startAuto();
+
+      // Rotate client image on hover
+      $$('.testi-photo').forEach(photo => {
+        photo.addEventListener('mouseenter', () => photo.style.transform = 'rotate(360deg)');
+        photo.addEventListener('mouseleave', () => photo.style.transform = 'rotate(0deg)');
+      });
+    })();
+
+    /* ======================
+       Contact Form Submit + Microinteractions
+       - Posts to Formspree endpoint; shows toast on success
+       - Typing slightly brightens the card background (microinteraction)
+       ====================== */
+    (function contactForm(){
+      const form = $('#contact-form');
+      const toast = $('#toast');
+      if (!form) return;
+
+      // Microinteraction: brighten background slightly when typing
+      const inputs = Array.from(form.querySelectorAll('input, textarea'));
+      inputs.forEach(inp => {
+        inp.addEventListener('input', () => {
+          const card = form.closest('.contact-card');
+          card && (card.style.boxShadow = '0 14px 70px rgba(123,231,240,0.04)');
+          // revert after a short time
+          clearTimeout(inp._timer);
+          inp._timer = setTimeout(()=> {
+            card && (card.style.boxShadow = '');
+          }, 600);
+        });
+      });
+
+      // Submit handler with fetch to Formspree
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = new FormData(form);
+        const action = form.action;
+        // Basic validation
+        const email = form.querySelector('input[type="email"]').value.trim();
+        if (!email) {
+          alert('Please provide an email.');
+          return;
+        }
+        // show quick loading state on submit
+        const btn = form.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+
+        // send using fetch
+        fetch(action, { method:'POST', body:data, headers: { Accept: 'application/json' } })
+          .then(res => res.json ? res.json() : res.text())
+          .then(resp => {
+            // show success toast
+            toast.classList.add('show');
+            // reset form
+            form.reset();
+            btn.disabled = false;
+            btn.textContent = 'Send Message';
+            setTimeout(()=> toast.classList.remove('show'), 3600);
+          })
+          .catch(err => {
+            btn.disabled = false;
+            btn.textContent = 'Send Message';
+            alert('There was an error sending your message. Please try again or email hello@xms.ai');
+            console.error(err);
+          });
+      });
+    })();
+
+    /* ======================
+       Smooth scroll for nav links
+       - Links with hashes will smoothly scroll to sections
+       ====================== */
+    (function smoothScrollLinks(){
+      const navLinks = document.querySelectorAll('a[href^="#"], button[data-target]');
+      navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          const target = link.dataset.target || link.getAttribute('href');
+          if (!target || target === '#') return;
+          e.preventDefault();
+          const el = document.querySelector(target);
+          if (!el) return;
+          // Use scrollIntoView for smoothness
+          el.scrollIntoView({behavior:'smooth', block:'start'});
+        });
+      });
+    })();
+
+    /* ======================
+       Accessibility & reduced motion fallback
+       - If user prefers reduced motion, stop animations and simplify effects
+       ====================== */
+    if (prefersReducedMotion){
+      // remove heavy transforms or ongoing animation intervals if needed
+      // the CSS already handled major animation removal; make sure JS loops don't run heavy work (we already checked)
+      console.log('Reduced motion: simplifying animations');
+    }
+
+    /* End of script */
+  </script>
+</body>
+</html>
